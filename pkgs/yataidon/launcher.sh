@@ -15,17 +15,23 @@ if [ -d "$STORE/Songs" ]; then
   done
 fi
 
-for d in shader Skins; do
-  rm -rf "$GAMEDIR/$d"
-  ln -s "$STORE/$d" "$GAMEDIR/$d"
-done
+rm -rf "$GAMEDIR/shader"
+ln -s "$STORE/shader" "$GAMEDIR/shader"
+
+# skins are no longer bundled; the game downloads them into a writable Skins dir.
+# drop the read-only store symlink left by older versions of this package.
+if [ -L "$GAMEDIR/Skins" ]; then
+  rm "$GAMEDIR/Skins"
+fi
 
 # pull the most up to date binary from the store
 install -m 755 "$STORE/YataiDON" "$GAMEDIR/YataiDON"
 
-# Seed a writable config once; never clobber the user's.
-if [ -f "$STORE/config.toml" ] && [ ! -f "$GAMEDIR/config.toml" ]; then
-  install -m 644 "$STORE/config.toml" "$GAMEDIR/config.toml"
+# updates come from nix; the in-game updater would swap in an unpatched binary
+if [ ! -f "$GAMEDIR/config.toml" ]; then
+  printf '[general]\nauto_update = false\n' > "$GAMEDIR/config.toml"
+else
+  sed -i 's/^auto_update = true$/auto_update = false/' "$GAMEDIR/config.toml"
 fi
 
 # prefer wayland video driver

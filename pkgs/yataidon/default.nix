@@ -26,6 +26,9 @@
 , pipewire
 , vulkan-loader
 , libusb1
+, libdrm
+, openssl
+, liburing
 }:
 
 let
@@ -79,6 +82,9 @@ stdenv.mkDerivation
         pipewire
         vulkan-loader
         libusb1
+        libdrm
+        openssl
+        liburing
     ];
 
     autoPatchelfIgnoreMissingDeps =
@@ -112,7 +118,7 @@ stdenv.mkDerivation
 
         mkdir -p $out/share/yataidon $out/bin
 
-        cp -r YataiDON lib shader Skins Songs $out/share/yataidon/
+        cp -r YataiDON lib shader Songs $out/share/yataidon/
         chmod +x $out/share/yataidon/YataiDON
 
         install -Dm644 ${logo} $out/share/icons/hicolor/512x512/apps/yataidon.png
